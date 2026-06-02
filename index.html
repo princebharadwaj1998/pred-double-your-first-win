@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pred — Double Your First Win</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --pred-bg: #17181B;
+  --pred-sidebar-bg: #101114;
+  --pred-card: #242529;
+  --pred-card-2: #1C1D21;
+  --pred-market-cell: #101114;
+  --pred-border: #35363B;
+  --pred-border-soft: #2A2B30;
+  --pred-text: #F2F2F2;
+  --pred-text-secondary: #A5A5A8;
+  --pred-text-muted: #6F7074;
+  --pred-yellow: #F3F336;
+  --pred-yellow-hover: #E7E72F;
+  --pred-green: #2CD075;
+  --pred-green-dark: #173C2A;
+  --pred-red: #E15B5B;
+  --pred-black: #050608;
+}
+
+html { font-size: 14px; }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--pred-bg);
+  color: var(--pred-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* ── Header ── */
+.header {
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 52px; padding: 0 16px;
+  background: var(--pred-sidebar-bg);
+  border-bottom: 1px solid var(--pred-border-soft);
+}
+.header-left { display: flex; align-items: center; gap: 8px; }
+.pred-logo {
+  font-weight: 700; font-size: 18px; letter-spacing: 1.5px;
+  color: var(--pred-yellow); display: flex; align-items: center; gap: 4px;
+}
+.pred-logo svg { width: 20px; height: 20px; }
+.header-right { display: flex; align-items: center; gap: 8px; }
+.cash-pill {
+  font-size: 12px; font-weight: 500; color: var(--pred-text-secondary);
+  background: var(--pred-card); padding: 5px 10px; border-radius: 6px;
+  border: 1px solid var(--pred-border-soft);
+}
+.deposit-btn {
+  font-size: 12px; font-weight: 600; color: var(--pred-black);
+  background: var(--pred-yellow); padding: 5px 12px; border-radius: 6px;
+  border: none; cursor: pointer; transition: background 0.15s;
+}
+.deposit-btn:hover { background: var(--pred-yellow-hover); }
+.avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--pred-card); border: 1px solid var(--pred-border-soft);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; color: var(--pred-text-muted);
+}
+
+/* ── Layout ── */
+.app-layout { display: flex; min-height: calc(100vh - 52px); }
+.sidebar {
+  display: none; width: 240px; flex-shrink: 0;
+  background: var(--pred-sidebar-bg);
+  border-right: 1px solid var(--pred-border-soft);
+  padding: 16px 0; overflow-y: auto;
+}
+.main-content {
+  flex: 1; min-width: 0; padding: 14px; padding-bottom: 80px;
+  max-width: 1120px;
+}
+
+/* ── Sidebar ── */
+.sb-section { padding: 0 16px; margin-bottom: 20px; }
+.sb-label {
+  font-size: 11px; font-weight: 600; color: var(--pred-text-muted);
+  text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px;
+}
+.sb-value { font-size: 20px; font-weight: 700; color: var(--pred-text); }
+.sb-change {
+  font-size: 12px; color: var(--pred-text-muted); margin-top: 2px;
+}
+.sb-nav { list-style: none; }
+.sb-nav li {
+  padding: 7px 16px; font-size: 13px; color: var(--pred-text-secondary);
+  cursor: pointer; transition: background 0.12s;
+}
+.sb-nav li:hover { background: var(--pred-card-2); }
+.sb-nav li.active { color: var(--pred-text); background: var(--pred-card-2); }
+.sb-nav li.section-head {
+  font-size: 11px; font-weight: 600; color: var(--pred-text-muted);
+  text-transform: uppercase; letter-spacing: 0.8px; padding-top: 14px;
+  cursor: default;
+}
+.sb-nav li.section-head:hover { background: transparent; }
+.sb-nav li.indent { padding-left: 28px; font-size: 12px; }
+
+/* ── Sports Rail ── */
+.sports-rail-wrap {
+  background: var(--pred-card-2); border-radius: 10px;
+  margin-bottom: 12px; overflow: hidden;
+}
+.sports-rail {
+  display: flex; overflow-x: auto; gap: 0;
+  scrollbar-width: none; -ms-overflow-style: none;
+  padding: 0 4px;
+}
+.sports-rail::-webkit-scrollbar { display: none; }
+.sport-item {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 10px 12px 8px; min-width: 64px; cursor: pointer;
+  border-bottom: 2px solid transparent; transition: border-color 0.15s;
+  flex-shrink: 0;
+}
+.sport-item.active { border-bottom-color: #fff; }
+.sport-icon {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--pred-border-soft); margin-bottom: 4px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; color: var(--pred-text-muted);
+}
+.sport-item.active .sport-icon { background: var(--pred-border); }
+.sport-label {
+  font-size: 10px; color: var(--pred-text-muted);
+  white-space: nowrap; max-width: 56px; overflow: hidden; text-overflow: ellipsis;
+}
+.sport-item.active .sport-label { color: var(--pred-text); }
+
+/* ── Tabs & Filters ── */
+.tabs-filter {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+}
+.seg-control {
+  display: flex; background: var(--pred-card); border-radius: 8px;
+  border: 1px solid var(--pred-border-soft); overflow: hidden;
+}
+.seg-btn {
+  padding: 6px 16px; font-size: 12px; font-weight: 500;
+  color: var(--pred-text-muted); background: transparent;
+  border: none; cursor: pointer; transition: all 0.15s;
+}
+.seg-btn.active { color: var(--pred-text); background: var(--pred-card-2); }
+.market-dropdown {
+  font-size: 12px; font-weight: 500; color: var(--pred-text);
+  background: var(--pred-card); padding: 6px 12px; border-radius: 8px;
+  border: 1px solid var(--pred-border-soft); cursor: pointer;
+}
+
+/* ── Campaign Card ── */
+.campaign-card {
+  background: var(--pred-card); border: 1px solid var(--pred-border-soft);
+  border-radius: 12px; padding: 16px; margin-bottom: 12px;
+  display: flex; justify-content: space-between; align-items: flex-start;
+  position: relative; overflow: hidden;
+  transition: border-color 0.2s, transform 0.15s;
+  cursor: pointer;
+}
+.campaign-card:hover { border-color: var(--pred-border); }
+.campaign-card:active { transform: scale(0.995); }
+.cc-content { flex: 1; min-width: 0; z-index: 1; }
+.cc-pill {
+  display: inline-block; font-size: 10px; font-weight: 600;
+  letter-spacing: 0.8px; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 5px; margin-bottom: 8px;
+}
+.pill-new, .pill-eligible, .pill-active, .pill-claim-ready {
+  background: var(--pred-green-dark); color: var(--pred-green);
+}
+.pill-locked, .pill-pending, .pill-review {
+  background: #2A2520; color: #D4A843;
+}
+.pill-claimed { background: #1A2E3A; color: #5BC0EB; }
+.pill-none { display: none; }
+.pill-ineligible { background: #2E1F1F; color: var(--pred-red); }
+.cc-title {
+  font-size: 20px; font-weight: 700; color: var(--pred-text);
+  margin-bottom: 4px; line-height: 1.25;
+}
+.cc-subtitle {
+  font-size: 13px; color: var(--pred-text-secondary);
+  margin-bottom: 12px; line-height: 1.4;
+}
+.cc-cta {
+  display: inline-block; font-size: 13px; font-weight: 600;
+  color: var(--pred-black); background: var(--pred-yellow);
+  padding: 8px 18px; border-radius: 7px; border: none;
+  cursor: pointer; transition: background 0.15s;
+}
+.cc-cta:hover { background: var(--pred-yellow-hover); }
+.cc-secondary {
+  display: inline-block; font-size: 12px; color: var(--pred-text-muted);
+  margin-left: 12px; cursor: pointer; text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.cc-visual {
+  width: 100px; height: 100px; flex-shrink: 0; margin-left: 12px;
+  display: flex; align-items: center; justify-content: center;
+  position: relative; z-index: 1;
+}
+.trophy-svg { opacity: 0.85; }
+
+/* ── Status Card ── */
+.status-card {
+  background: var(--pred-card-2); border: 1px solid var(--pred-border-soft);
+  border-radius: 10px; padding: 14px 16px; margin-bottom: 14px;
+  transition: opacity 0.25s;
+}
+.sc-title {
+  font-size: 13px; font-weight: 600; color: var(--pred-text);
+  margin-bottom: 10px;
+}
+.sc-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 5px 0; font-size: 12px;
+}
+.sc-row-label { color: var(--pred-text-muted); }
+.sc-row-value { color: var(--pred-text); font-weight: 500; }
+.sc-row-value.yellow { color: var(--pred-yellow); }
+.sc-row-value.green { color: var(--pred-green); }
+.sc-row-value.red { color: var(--pred-red); }
+.sc-step {
+  display: flex; align-items: flex-start; gap: 8px;
+  padding: 4px 0; font-size: 12px; color: var(--pred-text-secondary);
+}
+.sc-step-num {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--pred-border-soft); color: var(--pred-text-muted);
+  font-size: 10px; font-weight: 600; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.sc-cta {
+  display: inline-block; font-size: 12px; font-weight: 600;
+  color: var(--pred-black); background: var(--pred-yellow);
+  padding: 7px 16px; border-radius: 7px; border: none;
+  cursor: pointer; margin-top: 8px; transition: background 0.15s;
+}
+.sc-cta:hover { background: var(--pred-yellow-hover); }
+
+/* ── Fixture List ── */
+.fixture-section { margin-bottom: 14px; }
+.fixture-league-header {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 0 6px; font-size: 12px; font-weight: 600;
+  color: var(--pred-text-secondary);
+}
+.fixture-date {
+  font-size: 11px; color: var(--pred-text-muted); font-weight: 400;
+}
+.fixture-card {
+  background: var(--pred-card); border: 1px solid var(--pred-border-soft);
+  border-radius: 10px; padding: 12px; margin-bottom: 8px;
+  transition: border-color 0.15s;
+}
+.fixture-card:hover { border-color: var(--pred-border); }
+.fixture-card.highlighted {
+  border-color: var(--pred-green);
+  border-width: 1px;
+}
+.fc-time {
+  font-size: 11px; color: var(--pred-text-muted); margin-bottom: 6px;
+  display: flex; align-items: center; gap: 6px;
+}
+.fc-badge {
+  font-size: 9px; font-weight: 600; letter-spacing: 0.5px;
+  text-transform: uppercase; padding: 1px 6px; border-radius: 4px;
+}
+.fc-badge-eligible { background: var(--pred-green-dark); color: var(--pred-green); }
+.fc-badge-winner { background: var(--pred-green-dark); color: var(--pred-green); }
+.fc-teams {
+  font-size: 14px; font-weight: 600; color: var(--pred-text);
+  margin-bottom: 8px;
+}
+.fc-market-label {
+  font-size: 10px; color: var(--pred-text-muted);
+  text-transform: uppercase; letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+.fc-markets { display: flex; gap: 6px; flex-wrap: wrap; }
+.mc {
+  flex: 1; min-width: 80px; max-width: 150px;
+  background: var(--pred-market-cell);
+  border: 1px solid var(--pred-border-soft); border-radius: 7px;
+  padding: 8px; text-align: center; cursor: pointer;
+  transition: border-color 0.15s;
+}
+.mc:hover { border-color: var(--pred-border); }
+.mc-team {
+  font-size: 11px; color: var(--pred-text-secondary);
+  margin-bottom: 3px; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mc-price { font-size: 14px; font-weight: 600; color: var(--pred-yellow); }
+.fc-more {
+  font-size: 11px; color: var(--pred-text-muted); margin-top: 6px;
+  cursor: pointer;
+}
+
+/* ── Reward Math Card ── */
+.reward-math {
+  background: var(--pred-card-2); border: 1px solid var(--pred-border-soft);
+  border-radius: 10px; padding: 14px 16px; margin-bottom: 14px;
+}
+.rm-title {
+  font-size: 13px; font-weight: 600; color: var(--pred-text);
+  margin-bottom: 10px;
+}
+.rm-row {
+  display: flex; justify-content: space-between;
+  padding: 4px 0; font-size: 12px;
+}
+.rm-label { color: var(--pred-text-muted); }
+.rm-value { font-weight: 500; color: var(--pred-text); }
+.rm-value.yellow { color: var(--pred-yellow); font-weight: 700; }
+.rm-value.green { color: var(--pred-green); }
+.rm-formula {
+  font-size: 11px; color: var(--pred-text-muted); font-style: italic;
+}
+.rm-divider {
+  height: 1px; background: var(--pred-border-soft); margin: 8px 0;
+}
+.rm-alt {
+  font-size: 11px; color: var(--pred-text-muted); margin-top: 8px;
+  line-height: 1.4;
+}
+
+/* ── Bottom Sheet ── */
+.sheet-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,0.55);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.25s;
+}
+.sheet-overlay.open { opacity: 1; pointer-events: auto; }
+.sheet {
+  position: fixed; z-index: 201;
+  bottom: 0; left: 0; right: 0;
+  background: var(--pred-card);
+  border-top: 1px solid var(--pred-border);
+  border-radius: 16px 16px 0 0;
+  padding: 12px 16px 24px; max-height: 85vh;
+  overflow-y: auto;
+  transform: translateY(100%);
+  transition: transform 0.3s ease-out;
+}
+.sheet-overlay.open .sheet { transform: translateY(0); }
+.sheet-handle {
+  width: 36px; height: 4px; border-radius: 2px;
+  background: var(--pred-text-muted); margin: 0 auto 14px;
+}
+.sheet-title {
+  font-size: 18px; font-weight: 700; color: var(--pred-text);
+  margin-bottom: 6px;
+}
+.sheet-body {
+  font-size: 13px; color: var(--pred-text-secondary);
+  line-height: 1.45; margin-bottom: 14px;
+}
+.sheet-info {
+  font-size: 12px; color: var(--pred-text-muted);
+  background: var(--pred-card-2); padding: 10px 12px;
+  border-radius: 8px; margin-bottom: 14px;
+}
+.sheet-row {
+  display: flex; justify-content: space-between;
+  padding: 6px 0; font-size: 13px;
+  border-bottom: 1px solid var(--pred-border-soft);
+}
+.sheet-row:last-of-type { border-bottom: none; }
+.sheet-row-label { color: var(--pred-text-muted); }
+.sheet-row-value { font-weight: 600; color: var(--pred-text); }
+.sheet-row-value.yellow { color: var(--pred-yellow); }
+.sheet-row-value.green { color: var(--pred-green); }
+.sheet-cta {
+  display: block; width: 100%; font-size: 14px; font-weight: 600;
+  color: var(--pred-black); background: var(--pred-yellow);
+  padding: 12px; border-radius: 8px; border: none;
+  cursor: pointer; text-align: center; margin-top: 14px;
+  transition: background 0.15s;
+}
+.sheet-cta:hover { background: var(--pred-yellow-hover); }
+.sheet-secondary {
+  display: block; width: 100%; font-size: 13px; font-weight: 500;
+  color: var(--pred-text-secondary); background: var(--pred-card-2);
+  padding: 10px; border-radius: 8px; border: none;
+  cursor: pointer; text-align: center; margin-top: 8px;
+  transition: background 0.12s;
+}
+.sheet-secondary:hover { background: var(--pred-border-soft); }
+
+/* ── State Modal ── */
+.state-modal-overlay {
+  position: fixed; inset: 0; z-index: 300;
+  background: rgba(0,0,0,0.6);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.2s;
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.state-modal-overlay.open { opacity: 1; pointer-events: auto; }
+.state-modal {
+  background: var(--pred-card); border-radius: 16px 16px 0 0;
+  width: 100%; max-height: 80vh; overflow-y: auto;
+  padding: 12px 0 24px;
+  transform: translateY(100%);
+  transition: transform 0.3s ease-out;
+}
+.state-modal-overlay.open .state-modal { transform: translateY(0); }
+.state-modal .sheet-handle { margin-bottom: 10px; }
+.state-modal-title {
+  font-size: 16px; font-weight: 700; color: var(--pred-text);
+  padding: 0 16px 10px; border-bottom: 1px solid var(--pred-border-soft);
+}
+.state-row {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 16px; cursor: pointer;
+  border-bottom: 1px solid var(--pred-border-soft);
+  transition: background 0.12s;
+}
+.state-row:hover { background: var(--pred-card-2); }
+.state-row.active { background: var(--pred-card-2); }
+.state-row-num {
+  width: 22px; height: 22px; border-radius: 6px;
+  background: var(--pred-border-soft); color: var(--pred-text-muted);
+  font-size: 11px; font-weight: 600; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.state-row.active .state-row-num {
+  background: var(--pred-yellow); color: var(--pred-black);
+}
+.state-row-info { flex: 1; min-width: 0; }
+.state-row-label {
+  font-size: 13px; font-weight: 500; color: var(--pred-text);
+  margin-bottom: 2px;
+}
+.state-row-desc {
+  font-size: 11px; color: var(--pred-text-muted); line-height: 1.35;
+}
+
+/* ── Demo Controls ── */
+.demo-controls {
+  position: fixed; bottom: 14px; left: 14px; right: 14px; z-index: 150;
+  display: flex; gap: 8px;
+}
+.demo-btn {
+  flex: 1; padding: 10px 0; font-size: 13px; font-weight: 600;
+  border-radius: 8px; border: none; cursor: pointer;
+  text-align: center; transition: all 0.15s;
+}
+.demo-btn-primary {
+  background: var(--pred-card); color: var(--pred-yellow);
+  border: 1px solid var(--pred-yellow);
+}
+.demo-btn-primary:hover { background: var(--pred-card-2); }
+.demo-btn-secondary {
+  background: var(--pred-card); color: var(--pred-text-secondary);
+  border: 1px solid var(--pred-border-soft);
+}
+.demo-btn-secondary:hover { background: var(--pred-card-2); }
+.demo-state-label {
+  position: fixed; bottom: 60px; left: 14px; right: 14px; z-index: 150;
+  font-size: 11px; color: var(--pred-text-muted); text-align: center;
+  pointer-events: none;
+}
+
+/* ── Claim Success Animation ── */
+@keyframes claimTick {
+  0% { transform: scale(0); opacity: 0; }
+  50% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes sparkle {
+  0%, 100% { opacity: 0; transform: scale(0.5) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1) rotate(180deg); }
+}
+.claim-success-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--pred-green-dark); margin-bottom: 10px;
+  animation: claimTick 0.4s ease-out;
+}
+.claim-success-icon svg { color: var(--pred-green); }
+.sparkle {
+  position: absolute; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--pred-yellow); animation: sparkle 0.8s ease-out;
+  pointer-events: none;
+}
+
+/* ── Fade Transition ── */
+.fade-section {
+  transition: opacity 0.25s ease;
+}
+.fade-section.fading { opacity: 0; }
+
+/* ── Campaign Tabs (How it works, Eligibility, Terms) ── */
+.campaign-tabs {
+  display: flex; gap: 0; margin-bottom: 12px;
+  border-bottom: 1px solid var(--pred-border-soft);
+}
+.ctab {
+  padding: 8px 14px; font-size: 12px; font-weight: 500;
+  color: var(--pred-text-muted); cursor: pointer;
+  border-bottom: 2px solid transparent; transition: all 0.15s;
+}
+.ctab.active { color: var(--pred-text); border-bottom-color: var(--pred-yellow); }
+.ctab-content { font-size: 12px; color: var(--pred-text-secondary); line-height: 1.5; margin-bottom: 14px; }
+.ctab-content ul { padding-left: 16px; margin-top: 6px; }
+.ctab-content li { margin-bottom: 4px; }
+
+/* ── Desktop ── */
+@media (min-width: 1024px) {
+  .sidebar { display: block; }
+  .main-content { padding: 20px 28px 80px; }
+  .cc-title { font-size: 26px; }
+  .cc-visual { width: 130px; height: 120px; }
+  .demo-controls {
+    left: auto; right: 20px; bottom: 20px;
+    width: auto; gap: 8px;
+  }
+  .demo-btn { flex: none; padding: 10px 20px; }
+  .demo-state-label {
+    left: auto; right: 20px; bottom: 66px;
+    width: auto; text-align: right;
+  }
+  .state-modal-overlay {
+    align-items: center;
+  }
+  .state-modal {
+    border-radius: 16px;
+    max-width: 520px;
+    max-height: 70vh;
+    transform: translateY(40px);
+    opacity: 0;
+    transition: transform 0.3s ease-out, opacity 0.25s;
+  }
+  .state-modal-overlay.open .state-modal {
+    transform: translateY(0); opacity: 1;
+  }
+  .sheet {
+    left: 50%; right: auto;
+    transform: translate(-50%, 100%);
+    max-width: 480px; border-radius: 16px 16px 0 0;
+  }
+  .sheet-overlay.open .sheet {
+    transform: translate(-50%, 0);
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <div class="header-left">
+    <div class="pred-logo">
+      <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10 1L12.4 7.1L19 7.6L14 12L15.6 19L10 15.5L4.4 19L6 12L1 7.6L7.6 7.1L10 1Z" fill="#F3F336"/>
+      </svg>
+      PRED
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="cash-pill">Cash $0</span>
+    <button class="deposit-btn">Deposit</button>
+    <div class="avatar">U</div>
+  </div>
+</header>
+
+<div class="app-layout">
+  <!-- Sidebar (desktop) -->
+  <aside class="sidebar">
+    <div class="sb-section">
+      <div class="sb-label">Portfolio</div>
+      <div class="sb-value">$0.0</div>
+      <div class="sb-change">+$0.0 (0.0%) 24h</div>
+    </div>
+    <ul class="sb-nav">
+      <li class="active">Live Matches</li>
+      <li>All Sports</li>
+      <li class="section-head">Soccer</li>
+      <li class="indent active">Live &amp; Upcoming</li>
+      <li class="indent">Outrights</li>
+      <li class="section-head">Leagues</li>
+      <li class="indent">Bundesliga</li>
+      <li class="indent">EPL</li>
+      <li class="indent">UEL</li>
+      <li class="indent">La Liga</li>
+      <li class="indent">DFB-Pokal</li>
+      <li class="indent">Europa Conference</li>
+      <li class="indent">Serie A</li>
+      <li class="indent">UCL</li>
+    </ul>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- Campaign Card -->
+    <div class="campaign-card" id="campaignCard" onclick="handleCampaignCTA()">
+      <div class="cc-content">
+        <span class="cc-pill pill-new" id="ccPill">NEW</span>
+        <div class="cc-title" id="ccTitle">Double your first win</div>
+        <div class="cc-subtitle" id="ccSubtitle">Get a 100% bonus on your first profitable fixture, up to $200.</div>
+        <div class="cc-supporting" id="ccSupporting" style="font-size:11px;color:var(--pred-text-muted);margin-bottom:10px;">Check wallet eligibility before your first deposit.</div>
+        <div style="display:flex;align-items:center;flex-wrap:wrap;">
+          <button class="cc-cta" id="ccCTA" onclick="event.stopPropagation();handleCampaignCTA()">Check eligibility</button>
+          <span class="cc-secondary" id="ccSecondary" onclick="event.stopPropagation();handleSecondaryClick()">How it works</span>
+        </div>
+      </div>
+      <div class="cc-visual">
+        <svg class="trophy-svg" width="90" height="90" viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="45" cy="78" rx="22" ry="4" fill="#1C1D21"/>
+          <rect x="36" y="62" width="18" height="10" rx="2" fill="#2A2520"/>
+          <path d="M25 22C25 18 28 15 32 15H58C62 15 65 18 65 22V38C65 52 56 60 45 62C34 60 25 52 25 38V22Z" fill="#2A2520" stroke="#D4A843" stroke-width="1.5"/>
+          <path d="M45 28L48 35H55L49.5 39.5L51.5 47L45 43L38.5 47L40.5 39.5L35 35H42L45 28Z" fill="#D4A843" opacity="0.7"/>
+          <path d="M25 25C25 25 18 27 17 35C16 43 22 42 25 40" stroke="#D4A843" stroke-width="1.2" fill="none" opacity="0.4"/>
+          <path d="M65 25C65 25 72 27 73 35C74 43 68 42 65 40" stroke="#D4A843" stroke-width="1.2" fill="none" opacity="0.4"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Status Card -->
+    <div class="status-card fade-section" id="statusCard"></div>
+
+    <!-- Reward Math (only in claim states) -->
+    <div class="reward-math fade-section" id="rewardMath" style="display:none;"></div>
+
+    <!-- Campaign Sub-tabs -->
+    <div id="campaignTabsSection" style="display:none;">
+      <div class="campaign-tabs">
+        <div class="ctab active" data-tab="howItWorks" onclick="switchCampaignTab('howItWorks')">How it works</div>
+        <div class="ctab" data-tab="eligibility" onclick="switchCampaignTab('eligibility')">Eligibility</div>
+        <div class="ctab" data-tab="terms" onclick="switchCampaignTab('terms')">Terms</div>
+      </div>
+      <div class="ctab-content" id="campaignTabContent"></div>
+    </div>
+
+    <!-- Sports Rail -->
+    <div class="sports-rail-wrap">
+      <div class="sports-rail" id="sportsRail"></div>
+    </div>
+
+    <!-- Tabs & Filter -->
+    <div class="tabs-filter">
+      <div class="seg-control">
+        <button class="seg-btn active">Fixtures</button>
+        <button class="seg-btn">Outrights</button>
+      </div>
+      <button class="market-dropdown">Moneyline ▾</button>
+    </div>
+
+    <!-- Fixture List -->
+    <div class="fixture-section fade-section" id="fixtureList"></div>
+
+  </main>
+</div>
+
+<!-- Bottom Sheet -->
+<div class="sheet-overlay" id="sheetOverlay" onclick="closeSheet()">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div id="sheetContent"></div>
+  </div>
+</div>
+
+<!-- State Modal -->
+<div class="state-modal-overlay" id="stateModalOverlay" onclick="closeStateModal()">
+  <div class="state-modal" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="state-modal-title">Campaign states</div>
+    <div id="stateList"></div>
+  </div>
+</div>
+
+<!-- Demo Controls -->
+<div class="demo-state-label" id="demoStateLabel"></div>
+<div class="demo-controls">
+  <button class="demo-btn demo-btn-primary" onclick="openStateModal()">Show all states</button>
+  <button class="demo-btn demo-btn-secondary" onclick="cycleCampaignState()">Cycle state</button>
+</div>
+
+<script>
+/* ════════════════════════════════════════════
+   STATE ENGINE
+   ════════════════════════════════════════════ */
+
+const campaignStates = [
+  {
+    id: "logged_out_discovery",
+    label: "Logged out — campaign discovery",
+    description: "User sees the Double your first win campaign from external marketing or home page.",
+    rewardCap: null,
+    userStatus: "logged_out",
+    campaignStatus: "discovery",
+    pill: { text: "NEW", cls: "pill-new" },
+    title: "Double your first win",
+    subtitle: "Get a 100% bonus on your first profitable fixture, up to $200.",
+    cta: "Check eligibility",
+    secondary: "How it works",
+    sheetOnCTA: "eligibility_check",
+    statusCard: {
+      title: "How it works",
+      type: "steps",
+      steps: [
+        "Check wallet eligibility",
+        "Deposit before your first trade",
+        "Trade any fixture",
+        "Claim your first positive fixture PnL as bonus"
+      ]
+    }
+  },
+  {
+    id: "pre_login_eligibility",
+    label: "Pre-login — check eligibility",
+    description: "User checks wallet eligibility before creating/logging into account.",
+    rewardCap: null,
+    userStatus: "logged_out",
+    campaignStatus: "checking",
+    pill: { text: "NEW", cls: "pill-new" },
+    title: "Check wallet eligibility",
+    subtitle: "Your wallet decides your max launch bonus.",
+    cta: "Connect wallet",
+    secondary: null,
+    sheetOnCTA: "eligibility_check",
+    statusCard: {
+      title: "Checking eligibility",
+      type: "rows",
+      rows: [
+        { label: "Status", value: "Waiting for wallet", cls: "" },
+        { label: "Default cap", value: "$10", cls: "yellow" },
+        { label: "Max possible", value: "$200", cls: "yellow" }
+      ]
+    }
+  },
+  {
+    id: "eligible_high_bracket",
+    label: "Eligibility result — high bracket",
+    description: "Wallet eligible for up to $100 or $200 reward.",
+    rewardCap: 100,
+    userStatus: "logged_out",
+    campaignStatus: "eligible",
+    pill: { text: "ELIGIBLE", cls: "pill-eligible" },
+    title: "You can get up to $100",
+    subtitle: "Deposit before trading to lock your launch bonus.",
+    cta: "Login to continue",
+    secondary: "View terms",
+    sheetOnCTA: "eligibility_result",
+    statusCard: {
+      title: "Your launch bonus",
+      type: "rows",
+      rows: [
+        { label: "Reward cap", value: "$100", cls: "yellow" },
+        { label: "Requirement", value: "Deposit before campaign lock", cls: "" },
+        { label: "Applies to", value: "First profitable fixture", cls: "" }
+      ]
+    }
+  },
+  {
+    id: "eligible_default_bracket",
+    label: "Eligibility result — default bracket",
+    description: "No wallet connected or backend check failed. Default reward cap = $10.",
+    rewardCap: 10,
+    userStatus: "logged_out",
+    campaignStatus: "eligible_default",
+    pill: { text: "ELIGIBLE", cls: "pill-eligible" },
+    title: "You can get up to $10",
+    subtitle: "No wallet connected. You can still claim the default launch bonus.",
+    cta: "Continue with $10",
+    secondary: "View terms",
+    sheetOnCTA: null,
+    statusCard: {
+      title: "Your launch bonus",
+      type: "rows",
+      rows: [
+        { label: "Reward cap", value: "$10", cls: "yellow" },
+        { label: "Reason", value: "Default bracket (no wallet)", cls: "" },
+        { label: "Applies to", value: "First profitable fixture", cls: "" }
+      ]
+    }
+  },
+  {
+    id: "existing_wallet_account",
+    label: "Existing wallet account found",
+    description: "Wallet already has an account. Show graceful failure and ask user to log in.",
+    rewardCap: null,
+    userStatus: "logged_out",
+    campaignStatus: "existing",
+    pill: { text: "", cls: "pill-none" },
+    title: "Wallet already linked",
+    subtitle: "Log in with this wallet to continue trading.",
+    cta: "Log in",
+    secondary: null,
+    sheetOnCTA: null,
+    statusCard: {
+      title: "Account found",
+      type: "rows",
+      rows: [
+        { label: "Wallet", value: "0x4a2…f91c", cls: "" },
+        { label: "Status", value: "Already registered", cls: "" },
+        { label: "Next step", value: "Log in to continue", cls: "" }
+      ]
+    }
+  },
+  {
+    id: "logged_in_no_deposit",
+    label: "Logged in — no deposit yet",
+    description: "User is logged in and still eligible because they have not deposited.",
+    rewardCap: 100,
+    userStatus: "logged_in",
+    campaignStatus: "no_deposit",
+    pill: { text: "LOCKED", cls: "pill-locked" },
+    title: "$100 max bonus locked",
+    subtitle: "Deposit now, trade a fixture, and claim your first winning fixture bonus.",
+    cta: "Deposit now",
+    secondary: null,
+    sheetOnCTA: null,
+    statusCard: {
+      title: "Your launch bonus",
+      type: "rows",
+      rows: [
+        { label: "Reward cap", value: "$100", cls: "yellow" },
+        { label: "Status", value: "Deposit required", cls: "" },
+        { label: "Applies to", value: "First profitable fixture", cls: "" }
+      ]
+    }
+  },
+  {
+    id: "logged_in_already_deposited",
+    label: "Logged in — already deposited",
+    description: "User has already made a deposit and is not eligible for the campaign.",
+    rewardCap: null,
+    userStatus: "logged_in",
+    campaignStatus: "ineligible",
+    pill: { text: "NOT ELIGIBLE", cls: "pill-ineligible" },
+    title: "Not eligible",
+    subtitle: "This campaign is only for users before their first deposit.",
+    cta: "Continue trading",
+    secondary: null,
+    sheetOnCTA: "ineligible",
+    statusCard: {
+      title: "Campaign ended",
+      type: "rows",
+      rows: [
+        { label: "Reason", value: "Already deposited", cls: "red" },
+        { label: "Campaign", value: "Double your first win", cls: "" }
+      ]
+    }
+  },
+  {
+    id: "deposit_prompt",
+    label: "Deposit prompt",
+    description: "User has checked eligibility and should now deposit to trade and earn 2x.",
+    rewardCap: 100,
+    userStatus: "logged_in",
+    campaignStatus: "deposit_prompt",
+    pill: { text: "LOCKED", cls: "pill-locked" },
+    title: "$100 max bonus locked",
+    subtitle: "Deposit now, trade a fixture, and claim your first winning fixture bonus.",
+    cta: "Deposit now",
+    secondary: "How it works",
+    sheetOnCTA: null,
+    statusCard: {
+      title: "Next step: Deposit",
+      type: "rows",
+      rows: [
+        { label: "Reward cap", value: "$100", cls: "yellow" },
+        { label: "Status", value: "Waiting for deposit", cls: "" },
+        { label: "Deadline", value: "Before first trade", cls: "" }
+      ]
+    }
+  },
+  {
+    id: "deposited_trade_next",
+    label: "Deposited — trade next",
+    description: "User has deposited. Campaign bracket is locked. Prompt user to trade their first fixture.",
+    rewardCap: 100,
+    userStatus: "logged_in",
+    campaignStatus: "deposited",
+    pill: { text: "ACTIVE", cls: "pill-active" },
+    title: "Bonus locked",
+    subtitle: "Trade your first fixture. Your first positive fixture PnL can be claimed as bonus.",
+    cta: "Trade a fixture",
+    secondary: null,
+    sheetOnCTA: null,
+    statusCard: {
+      title: "Campaign active",
+      type: "rows",
+      rows: [
+        { label: "Reward cap", value: "$100", cls: "yellow" },
+        { label: "Status", value: "Deposit complete", cls: "green" },
+        { label: "Next step", value: "Trade any fixture", cls: "" }
+      ]
+    },
+    fixturesBadge: "eligible"
+  },
+  {
+    id: "traded_waiting_settlement",
+    label: "Traded — waiting for fixture settlement",
+    description: "User has traded but fixture is not settled/redeemed yet.",
+    rewardCap: 100,
+    userStatus: "logged_in",
+    campaignStatus: "waiting",
+    pill: { text: "PENDING", cls: "pill-pending" },
+    title: "Trade placed",
+    subtitle: "We'll check your fixture PnL after settlement.",
+    cta: "View position",
+    secondary: null,
+    sheetOnCTA: null,
+    statusCard: {
+      title: "Fixture pending",
+      type: "rows",
+      rows: [
+        { label: "Fixture", value: "Arsenal vs Chelsea", cls: "" },
+        { label: "Status", value: "Waiting for settlement", cls: "" },
+        { label: "Next step", value: "Claim if fixture PnL is positive", cls: "" }
+      ]
+    },
+    fixturesBadge: "eligible"
+  },
+  {
+    id: "first_fixtures_losses",
+    label: "First fixtures were losses",
+    description: "User traded one or more fixtures but has not yet had a positive fixture PnL.",
+    rewardCap: 100,
+    userStatus: "logged_in",
+    campaignStatus: "losses",
+    pill: { text: "ACTIVE", cls: "pill-active" },
+    title: "Still eligible",
+    subtitle: "Your first winning fixture hasn't happened yet. Keep trading to claim.",
+    cta: "Trade next fixture",
+    secondary: null,
+    sheetOnCTA: null,
+    statusCard: {
+      title: "Still eligible",
+      type: "rows",
+      rows: [
+        { label: "Last fixture PnL", value: "-$30", cls: "red" },
+        { label: "Reward status", value: "Waiting for first profitable fixture", cls: "" }
+      ],
+      cta: "Trade next fixture"
+    },
+    fixturesBadge: "eligible"
+  },
+  {
+    id: "first_winning_fixture",
+    label: "First winning fixture found",
+    description: "User's first profitable fixture is settled. Reward is ready to claim.",
+    rewardCap: 100,
+    userStatus: "logged_in",
+    campaignStatus: "claim_ready",
+    pill: { text: "CLAIM READY", cls: "pill-claim-ready" },
+    title: "Claim your first win bonus",
+    subtitle: "Arsenal vs Chelsea settled at +$42 PnL.",
+    cta: "Claim $42",
+    secondary: null,
+    sheetOnCTA: "claim",
+    statusCard: {
+      title: "Claim ready",
+      type: "rows",
+      rows: [
+        { label: "Fixture", value: "Arsenal vs Chelsea", cls: "" },
+        { label: "Fixture PnL", value: "+$42", cls: "green" },
+        { label: "Reward", value: "$42", cls: "yellow" }
+      ],
+      cta: "Claim $42"
+    },
+    fixturesBadge: "winner",
+    showRewardMath: true
+  },
+  {
+    id: "claim_reward",
+    label: "Claim reward",
+    description: "Show match, fixture PnL, reward cap, final reward amount, and claim CTA.",
+    rewardCap: 100,
+    userStatus: "logged_in",
+    campaignStatus: "claiming",
+    pill: { text: "CLAIM READY", cls: "pill-claim-ready" },
+    title: "Claim your first win bonus",
+    subtitle: "Arsenal vs Chelsea settled at +$42 PnL.",
+    cta: "Claim $42",
+    secondary: "Share on Twitter for +10%",
+    sheetOnCTA: "claim",
+    statusCard: {
+      title: "Claim ready",
+      type: "rows",
+      rows: [
+        { label: "Fixture", value: "Arsenal vs Chelsea", cls: "" },
+        { label: "Fixture PnL", value: "+$42", cls: "green" },
+        { label: "Your reward", value: "$42", cls: "yellow" }
+      ],
+      cta: "Claim $42"
+    },
+    fixturesBadge: "winner",
+    showRewardMath: true
+  },
+  {
+    id: "reward_claimed",
+    label: "Reward claimed",
+    description: "Reward deposited to proxy wallet. Prompt next fixture.",
+    rewardCap: 100,
+    userStatus: "logged_in",
+    campaignStatus: "claimed",
+    pill: { text: "CLAIMED", cls: "pill-claimed" },
+    title: "Reward added",
+    subtitle: "$42 has been deposited into your proxy wallet.",
+    cta: "Trade next fixture",
+    secondary: null,
+    sheetOnCTA: null,
+    statusCard: {
+      title: "Reward claimed",
+      type: "rows",
+      rows: [
+        { label: "Reward", value: "$42", cls: "yellow" },
+        { label: "Deposited to", value: "Proxy wallet", cls: "" },
+        { label: "Campaign", value: "Complete", cls: "green" }
+      ]
+    },
+    fixturesBadge: "winner"
+  },
+  {
+    id: "twitter_bonus_review",
+    label: "Twitter bonus manual review",
+    description: "User shared on Twitter and tagged Pred. Additional 10% bonus is under manual review.",
+    rewardCap: 100,
+    userStatus: "logged_in",
+    campaignStatus: "twitter_review",
+    pill: { text: "REVIEW", cls: "pill-review" },
+    title: "Twitter bonus under review",
+    subtitle: "We'll manually verify your tagged post and add 10% if approved.",
+    cta: "View status",
+    secondary: null,
+    sheetOnCTA: null,
+    statusCard: {
+      title: "Twitter bonus",
+      type: "rows",
+      rows: [
+        { label: "Base reward", value: "$42", cls: "yellow" },
+        { label: "Twitter bonus", value: "+$4.20 (10%)", cls: "" },
+        { label: "Review status", value: "Pending manual review", cls: "" }
+      ]
+    },
+    fixturesBadge: "winner"
+  }
+];
+
+let currentStateIndex = 0;
+let activeSheet = null;
+let activeCampaignTab = 'howItWorks';
+
+function getCurrentState() { return campaignStates[currentStateIndex]; }
+
+/* ── Render All ── */
+function render() {
+  const state = getCurrentState();
+  renderCampaignCard(state);
+  renderStatusCard(state);
+  renderRewardMath(state);
+  renderFixtures(state);
+  renderDemoLabel(state);
+  renderCampaignTabs(state);
+}
+
+/* ── Campaign Card ── */
+function renderCampaignCard(state) {
+  const pill = document.getElementById('ccPill');
+  const title = document.getElementById('ccTitle');
+  const subtitle = document.getElementById('ccSubtitle');
+  const supporting = document.getElementById('ccSupporting');
+  const cta = document.getElementById('ccCTA');
+  const secondary = document.getElementById('ccSecondary');
+
+  pill.className = 'cc-pill ' + state.pill.cls;
+  pill.textContent = state.pill.text;
+  title.textContent = state.title;
+  subtitle.textContent = state.subtitle;
+  cta.textContent = state.cta;
+
+  const supportingText = getSupportingText(state);
+  if (supportingText) {
+    supporting.style.display = 'block';
+    supporting.textContent = supportingText;
+  } else {
+    supporting.style.display = 'none';
+  }
+
+  if (state.secondary) {
+    secondary.style.display = 'inline-block';
+    secondary.textContent = state.secondary;
+  } else {
+    secondary.style.display = 'none';
+  }
+}
+
+function getSupportingText(state) {
+  const map = {
+    logged_out_discovery: "Check wallet eligibility before your first deposit.",
+    pre_login_eligibility: "Your wallet balance determines your reward bracket.",
+    eligible_high_bracket: "Complete login to lock this reward bracket.",
+    eligible_default_bracket: "Connect a wallet anytime to unlock a higher bracket.",
+    logged_in_no_deposit: "Deposit before trading to activate the bonus.",
+    deposit_prompt: "Your reward bracket locks when you deposit.",
+    deposited_trade_next: "Pick any fixture — your first profit becomes your bonus.",
+    first_fixtures_losses: "The campaign stays active until your first profitable fixture.",
+    first_winning_fixture: "Your reward matches your PnL up to the cap.",
+    claim_reward: "Review your reward details and claim below.",
+  };
+  return map[state.id] || null;
+}
+
+function handleSecondaryClick() {
+  const state = getCurrentState();
+  if (state.secondary === 'How it works') openTab('howItWorks');
+  else if (state.secondary === 'View terms') openTab('terms');
+  else if (state.secondary === 'Share on Twitter for +10%') setCampaignState('twitter_bonus_review');
+}
+
+/* ── Status Card ── */
+function renderStatusCard(state) {
+  const el = document.getElementById('statusCard');
+  const sc = state.statusCard;
+  if (!sc) { el.style.display = 'none'; return; }
+  el.style.display = 'block';
+
+  let html = '<div class="sc-title">' + sc.title + '</div>';
+
+  if (sc.type === 'steps') {
+    sc.steps.forEach((s, i) => {
+      html += '<div class="sc-step"><div class="sc-step-num">' + (i + 1) + '</div><span>' + s + '</span></div>';
+    });
+  } else if (sc.type === 'rows') {
+    sc.rows.forEach(r => {
+      html += '<div class="sc-row"><span class="sc-row-label">' + r.label + '</span><span class="sc-row-value ' + (r.cls || '') + '">' + r.value + '</span></div>';
+    });
+  }
+
+  if (sc.cta) {
+    html += '<button class="sc-cta" onclick="handleCampaignCTA()">' + sc.cta + '</button>';
+  }
+
+  el.innerHTML = html;
+}
+
+/* ── Reward Math ── */
+function renderRewardMath(state) {
+  const el = document.getElementById('rewardMath');
+  if (!state.showRewardMath) { el.style.display = 'none'; return; }
+  el.style.display = 'block';
+  el.innerHTML = `
+    <div class="rm-title">Reward calculation</div>
+    <div class="rm-row"><span class="rm-label">Fixture PnL</span><span class="rm-value green">+$42</span></div>
+    <div class="rm-row"><span class="rm-label">Reward cap</span><span class="rm-value">$100</span></div>
+    <div class="rm-row"><span class="rm-label">Formula</span><span class="rm-formula">min($42, $100)</span></div>
+    <div class="rm-divider"></div>
+    <div class="rm-row"><span class="rm-label">You receive</span><span class="rm-value yellow">$42</span></div>
+    <div class="rm-alt">If fixture PnL was +$436 with a $100 cap, reward would be $100.</div>
+  `;
+}
+
+/* ── Campaign Tabs ── */
+const campaignTabData = {
+  howItWorks: `
+    <strong>How the Double Your First Win campaign works:</strong>
+    <ul>
+      <li>Check your wallet eligibility to see your max launch bonus.</li>
+      <li>Deposit before your first trade to lock the bonus bracket.</li>
+      <li>Trade any fixture on Pred.</li>
+      <li>Your first fixture that settles with a positive PnL becomes your bonus.</li>
+      <li>Claim the reward — it matches your fixture PnL up to your cap.</li>
+    </ul>
+  `,
+  eligibility: `
+    <strong>Eligibility:</strong>
+    <ul>
+      <li>New users only — you must not have deposited before.</li>
+      <li>Connect a wallet to check your reward bracket ($10–$200).</li>
+      <li>No wallet? You still qualify for the default $10 bracket.</li>
+      <li>The eligibility check must happen before your first deposit.</li>
+    </ul>
+  `,
+  terms: `
+    <strong>Campaign terms:</strong>
+    <ul>
+      <li>New users only.</li>
+      <li>Must not have deposited before checking eligibility.</li>
+      <li>Reward applies to first profitable traded fixture.</li>
+      <li>Reward capped by wallet eligibility bracket.</li>
+      <li>If eligibility check fails, default cap is $10.</li>
+      <li>Reward can be claimed once.</li>
+      <li>Additional Twitter bonus (10%) is manually reviewed.</li>
+    </ul>
+  `
+};
+
+function renderCampaignTabs(state) {
+  const section = document.getElementById('campaignTabsSection');
+  const showTabs = ['logged_out_discovery', 'pre_login_eligibility', 'eligible_high_bracket', 'eligible_default_bracket'].includes(state.id);
+  section.style.display = showTabs ? 'block' : 'none';
+  if (showTabs) switchCampaignTab(activeCampaignTab);
+}
+
+function switchCampaignTab(tab) {
+  activeCampaignTab = tab;
+  document.querySelectorAll('.ctab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  document.getElementById('campaignTabContent').innerHTML = campaignTabData[tab] || '';
+}
+
+function openTab(tab) {
+  const section = document.getElementById('campaignTabsSection');
+  section.style.display = 'block';
+  switchCampaignTab(tab);
+  section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ── Fixtures ── */
+const fixtures = [
+  {
+    league: "Bundesliga", date: "Wed, Jul 1",
+    matches: [
+      {
+        time: "Wed Jul 1 12:00 AM", teams: "Leverkusen vs Frankfurt",
+        market: "Moneyline", id: "lev_fra",
+        cells: [
+          { team: "Leverkusen", price: "99.0¢" },
+          { team: "Draw", price: "0.0¢" },
+          { team: "Frankfurt", price: "0.0¢" }
+        ],
+        more: "+3 markets"
+      },
+      {
+        time: "Wed Jul 1 12:00 AM", teams: "Bayern Munich vs Dortmund",
+        market: "Moneyline", id: "bay_dor",
+        cells: [
+          { team: "Bayern Munich", price: "57.0¢" },
+          { team: "Draw", price: "21.0¢" },
+          { team: "Dortmund", price: "22.0¢" }
+        ],
+        more: "+4 markets"
+      },
+      {
+        time: "Thu Jul 2 1:00 AM", teams: "Arsenal vs Chelsea",
+        market: "Moneyline", id: "ars_che",
+        cells: [
+          { team: "Arsenal", price: "44.0¢" },
+          { team: "Draw", price: "28.0¢" },
+          { team: "Chelsea", price: "28.0¢" }
+        ],
+        more: "+5 markets"
+      }
+    ]
+  }
+];
+
+function renderFixtures(state) {
+  const el = document.getElementById('fixtureList');
+  let html = '';
+  fixtures.forEach(section => {
+    html += '<div class="fixture-league-header"><span>' + section.league + '</span><span class="fixture-date">' + section.date + '</span></div>';
+    section.matches.forEach(m => {
+      const isTarget = m.id === 'ars_che';
+      const badge = isTarget ? state.fixturesBadge : null;
+      const highlighted = badge === 'winner';
+      html += '<div class="fixture-card' + (highlighted ? ' highlighted' : '') + '">';
+      html += '<div class="fc-time"><span>' + m.time + '</span>';
+      if (badge === 'eligible') html += '<span class="fc-badge fc-badge-eligible">Bonus eligible</span>';
+      if (badge === 'winner') html += '<span class="fc-badge fc-badge-winner">First winning fixture</span>';
+      html += '</div>';
+      html += '<div class="fc-teams">' + m.teams + '</div>';
+      html += '<div class="fc-market-label">' + m.market + '</div>';
+      html += '<div class="fc-markets">';
+      m.cells.forEach(c => {
+        html += '<div class="mc"><div class="mc-team">' + c.team + '</div><div class="mc-price">' + c.price + '</div></div>';
+      });
+      html += '</div>';
+      html += '<div class="fc-more">' + m.more + '</div>';
+      html += '</div>';
+    });
+  });
+  el.innerHTML = html;
+}
+
+/* ── Sports Rail ── */
+const sports = ["All","Bundesliga","EPL","UEL","La Liga","NBA","DFB-Pokal","Europa","Serie A","UCL","FIFA Friendlies","Ligue 1"];
+function renderSportsRail() {
+  const el = document.getElementById('sportsRail');
+  el.innerHTML = sports.map((s, i) => {
+    const abbr = s.substring(0, 2).toUpperCase();
+    return '<div class="sport-item' + (i === 0 ? ' active' : '') + '"><div class="sport-icon">' + abbr + '</div><div class="sport-label">' + s + '</div></div>';
+  }).join('');
+}
+
+/* ── Bottom Sheets ── */
+function openSheet(type) {
+  activeSheet = type;
+  const el = document.getElementById('sheetContent');
+  el.innerHTML = getSheetContent(type);
+  document.getElementById('sheetOverlay').classList.add('open');
+}
+
+function closeSheet() {
+  document.getElementById('sheetOverlay').classList.remove('open');
+  activeSheet = null;
+}
+
+function getSheetContent(type) {
+  const state = getCurrentState();
+  switch (type) {
+    case 'eligibility_check':
+      return `
+        <div class="sheet-title">Check wallet eligibility</div>
+        <div class="sheet-body">Connect your wallet to see your max first-win bonus.</div>
+        <div class="sheet-info">No wallet? You can still get up to $10.</div>
+        <button class="sheet-cta" onclick="setCampaignState('eligible_high_bracket');closeSheet();">Connect wallet</button>
+        <button class="sheet-secondary" onclick="setCampaignState('eligible_default_bracket');closeSheet();">Continue with $10</button>
+      `;
+    case 'eligibility_result':
+      const cap = state.rewardCap || 100;
+      return `
+        <div class="sheet-title">You can get up to $${cap}</div>
+        <div class="sheet-row"><span class="sheet-row-label">Reward cap</span><span class="sheet-row-value yellow">$${cap}</span></div>
+        <div class="sheet-row"><span class="sheet-row-label">Applies to</span><span class="sheet-row-value">First profitable fixture</span></div>
+        <div class="sheet-row"><span class="sheet-row-label">Claim type</span><span class="sheet-row-value">Manual claim after settlement</span></div>
+        <button class="sheet-cta" onclick="setCampaignState('logged_in_no_deposit');closeSheet();">Login to continue</button>
+        <button class="sheet-secondary" onclick="openTab('terms');closeSheet();">View terms</button>
+      `;
+    case 'ineligible':
+      return `
+        <div class="sheet-title">Campaign only applies before your first deposit</div>
+        <div class="sheet-body">You can continue trading, but this launch reward is only for users who have not deposited yet.</div>
+        <button class="sheet-cta" onclick="closeSheet()">Continue trading</button>
+      `;
+    case 'claim':
+      return `
+        <div class="sheet-title">Claim your first win bonus</div>
+        <div class="sheet-row"><span class="sheet-row-label">Fixture</span><span class="sheet-row-value">Arsenal vs Chelsea</span></div>
+        <div class="sheet-row"><span class="sheet-row-label">Fixture PnL</span><span class="sheet-row-value green">+$42</span></div>
+        <div class="sheet-row"><span class="sheet-row-label">Reward cap</span><span class="sheet-row-value">$100</span></div>
+        <div class="sheet-row"><span class="sheet-row-label">Your reward</span><span class="sheet-row-value yellow">$42</span></div>
+        <button class="sheet-cta" onclick="claimReward()">Claim $42</button>
+        <button class="sheet-secondary" onclick="closeSheet();setCampaignState('twitter_bonus_review');">Share on Twitter for +10%</button>
+      `;
+    case 'claimed':
+      return `
+        <div style="text-align:center;padding:8px 0;">
+          <div class="claim-success-icon">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10.5L8 14.5L16 6.5" stroke="#2CD075" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+        <div class="sheet-title" style="text-align:center;">Reward added</div>
+        <div class="sheet-body" style="text-align:center;">$42 has been added to your proxy wallet.</div>
+        <button class="sheet-cta" onclick="closeSheet()">Trade next fixture</button>
+        <button class="sheet-secondary" onclick="closeSheet()">Close</button>
+      `;
+    default:
+      return '';
+  }
+}
+
+/* ── Actions ── */
+function handleCampaignCTA() {
+  const state = getCurrentState();
+  if (state.sheetOnCTA) {
+    openSheet(state.sheetOnCTA);
+  }
+}
+
+function claimReward() {
+  closeSheet();
+  setCampaignState('reward_claimed');
+  setTimeout(() => openSheet('claimed'), 350);
+}
+
+/* ── State Management ── */
+function setCampaignState(id) {
+  const idx = campaignStates.findIndex(s => s.id === id);
+  if (idx === -1) return;
+  fadeOut(() => {
+    currentStateIndex = idx;
+    render();
+    fadeIn();
+  });
+}
+
+function cycleCampaignState() {
+  fadeOut(() => {
+    currentStateIndex = (currentStateIndex + 1) % campaignStates.length;
+    render();
+    fadeIn();
+  });
+}
+
+function fadeOut(cb) {
+  document.querySelectorAll('.fade-section').forEach(el => el.classList.add('fading'));
+  document.getElementById('campaignCard').style.opacity = '0';
+  setTimeout(() => {
+    cb();
+    document.getElementById('campaignCard').style.opacity = '';
+  }, 150);
+}
+
+function fadeIn() {
+  requestAnimationFrame(() => {
+    document.querySelectorAll('.fade-section').forEach(el => el.classList.remove('fading'));
+  });
+}
+
+function renderDemoLabel(state) {
+  const idx = currentStateIndex + 1;
+  document.getElementById('demoStateLabel').textContent = 'State ' + idx + '/' + campaignStates.length + ': ' + state.label;
+}
+
+/* ── State Modal ── */
+function openStateModal() {
+  const el = document.getElementById('stateList');
+  el.innerHTML = campaignStates.map((s, i) => {
+    const active = i === currentStateIndex;
+    return '<div class="state-row' + (active ? ' active' : '') + '" onclick="selectState(' + i + ')">' +
+      '<div class="state-row-num">' + (i + 1) + '</div>' +
+      '<div class="state-row-info"><div class="state-row-label">' + s.label + '</div><div class="state-row-desc">' + s.description + '</div></div>' +
+      '</div>';
+  }).join('');
+  document.getElementById('stateModalOverlay').classList.add('open');
+}
+
+function closeStateModal() {
+  document.getElementById('stateModalOverlay').classList.remove('open');
+}
+
+function selectState(idx) {
+  closeStateModal();
+  setTimeout(() => {
+    fadeOut(() => {
+      currentStateIndex = idx;
+      render();
+      fadeIn();
+    });
+  }, 200);
+}
+
+/* ── Campaign Card transition ── */
+document.getElementById('campaignCard').style.transition = 'opacity 0.2s ease';
+
+/* ── Init ── */
+renderSportsRail();
+render();
+</script>
+</body>
+</html>
